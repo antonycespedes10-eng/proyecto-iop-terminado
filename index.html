@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Redes de Actividades — Método Francés</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#a7aaaa;--card:#fff;--card2:#f0efeb;
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --border:rgba(0,0,0,0.13);--border2:rgba(0,0,0,0.22);
+  --blue50:#e6f1fb;--blue200:#85b7eb;--blue600:#185fa5;--blue800:#0c447c;
+  --red50:#fcebeb;--red200:#f09595;--red400:#e24b4a;--red600:#a32d2d;--red800:#791f1f;
+  --gray50:#f1efe8;--gray200:#b4b2a9;--gray400:#888780;
+  --green50:#eaf3de;--green200:#97c459;--green600:#3b6d11;
+  --amber50:#faeeda;--amber200:#ef9f27;--amber600:#854f0b;
+  --r-md:8px;--r-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a18;--card:#252523;--card2:#2e2e2b;
+    --text:#e8e6dc;--text2:#9c9a92;--text3:#6e6c65;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+    --blue50:#0c2a42;--blue200:#185fa5;--blue600:#85b7eb;--blue800:#b5d4f4;
+    --red50:#3a0f0f;--red200:#a32d2d;--red600:#f09595;--red800:#f7c1c1;
+    --gray50:#2a2a28;--gray200:#5f5e5a;--gray400:#888780;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:1.5rem 1rem}
+.container{max-width:960px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin-bottom:3px}
+.sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem}
+.sec{font-size:14px;font-weight:500;margin:1.5rem 0 .6rem}
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:1rem;margin-bottom:1rem;overflow-x:auto}
+.card-p{padding:.75rem}
+
+/* ── MÉTRICAS ── */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:1.2rem}
+.metric{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r-md);padding:10px 14px}
+.metric-lbl{font-size:11px;color:var(--text2);margin-bottom:3px}
+.metric-val{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ── BADGES ── */
+.bc{background:var(--red50);color:var(--red600);font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;border:.5px solid var(--red200)}
+.bn{background:var(--blue50);color:var(--blue800);font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;border:.5px solid var(--blue200)}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-bottom:.6rem;align-items:center}
+.ld{width:13px;height:13px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:middle}
+
+/* ── TABLA DE HOLGURAS ── */
+table.hol{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+table.hol th{background:var(--card2);color:var(--text2);font-weight:500;padding:7px 8px;border:.5px solid var(--border);text-align:center;font-size:11.5px;white-space:nowrap}
+table.hol td{padding:5px 7px;border:.5px solid var(--border);text-align:center;color:var(--text)}
+table.hol td.crit{color:var(--red600);font-weight:500}
+table.hol td.star{color:var(--red600);font-weight:700;font-size:15px}
+table.hol input{width:48px;text-align:center;background:var(--card2);border:.5px solid var(--border2);border-radius:4px;color:var(--text);font-size:12px;padding:3px 4px}
+table.hol input.wide{width:80px}
+table.hol input:focus{outline:none;border-color:var(--blue600)}
+table.hol tr:hover td{background:var(--card2)}
+.add-btn{font-size:12px;color:var(--text2);background:transparent;border:.5px dashed var(--border2);border-radius:6px;padding:6px 14px;cursor:pointer;margin-top:8px}
+.add-btn:hover{background:var(--card2)}
+.del-btn{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:15px;padding:0 3px}
+.del-btn:hover{color:var(--red400)}
+
+/* ── FÓRMULAS ── */
+.fmls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.fml{background:var(--card2);border-radius:6px;padding:8px 11px;font-size:12px;color:var(--text2)}
+.fml strong{display:block;font-weight:500;color:var(--text);margin-bottom:2px;font-size:12px}
+
+/* ── RED DE NODOS (Método Francés — círculo en 3 secciones) ── */
+#net-svg{width:100%;overflow:visible}
+.arr-n{fill:none;stroke:var(--text2);stroke-width:1.5;marker-end:url(#arr)}
+.arr-c{fill:none;stroke:var(--red600);stroke-width:2.5;marker-end:url(#arr-r)}
+.ng{cursor:pointer}
+.ng:hover circle{opacity:.82}
+/* colores nodo normal */
+.nb-circ{fill:var(--blue50);stroke:var(--blue600);stroke-width:1}
+.nb-div{stroke:var(--blue600);stroke-width:0.6}
+.nb-num{font-size:12px;font-weight:700;fill:var(--blue800);text-anchor:middle;dominant-baseline:central}
+.nb-val{font-size:10px;fill:var(--blue800);text-anchor:middle;dominant-baseline:central}
+.nb-lbl{font-size:7.5px;fill:var(--text3);text-anchor:middle;dominant-baseline:central}
+/* colores nodo crítico */
+.nc-circ{fill:var(--red50);stroke:var(--red600);stroke-width:1.8}
+.nc-div{stroke:var(--red600);stroke-width:0.6}
+.nc-num{font-size:12px;font-weight:700;fill:var(--red800);text-anchor:middle;dominant-baseline:central}
+.nc-val{font-size:10px;fill:var(--red800);text-anchor:middle;dominant-baseline:central}
+.nc-lbl{font-size:7.5px;fill:var(--red400);text-anchor:middle;dominant-baseline:central}
+
+/* ── GANTT ── */
+.gantt-wrap{display:grid;grid-template-columns:90px 1fr;min-width:560px}
+.act-col{display:flex;flex-direction:column}
+.act-lbl{height:34px;display:flex;align-items:center;font-size:12px;font-weight:500;color:var(--text);padding-right:8px;border-bottom:.5px solid var(--border)}
+.act-lbl:last-child{border-bottom:none}
+.chart-a{position:relative;overflow:visible}
+.axis-row{display:flex;height:26px;border-bottom:.5px solid var(--border2)}
+.tick{flex:1;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);border-right:.5px solid var(--border)}
+.tick:last-child{border-right:none}
+.bar-row{height:34px;display:flex;align-items:center;position:relative;border-bottom:.5px solid var(--border)}
+.bar-row:last-child{border-bottom:none}
+.gl{position:absolute;top:0;bottom:0;width:.5px;background:var(--border)}
+.bar{position:absolute;height:20px;border-radius:4px;top:7px;display:flex;align-items:center;padding:0 5px;font-size:10.5px;font-weight:500;cursor:default;transition:opacity .15s}
+.bar:hover{opacity:.8}
+.bbn{background:#b5d4f4;color:#0c447c;border:.5px solid #85b7eb}
+.bbc{background:#f7c1c1;color:#791f1f;border:.5px solid #f09595}
+.bh{position:absolute;height:5px;border-radius:2px;top:21px;background:#d3d1c7;border:.5px solid #b4b2a9}
+.tip{position:absolute;background:var(--card);border:.5px solid var(--border2);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--text);pointer-events:none;z-index:10;white-space:nowrap;display:none}
+
+/* ── TABLA PRECEDENCIA ── */
+table.prec{width:100%;border-collapse:collapse;font-size:13px}
+table.prec th{background:var(--card2);padding:7px 12px;border:.5px solid var(--border);font-weight:500;color:var(--text2);font-size:12px;text-align:center}
+table.prec td{padding:6px 12px;border:.5px solid var(--border);text-align:center;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Redes de actividades</h1>
+<p class="sub">Método francés — Nodos circulares (N° nodo | E0 | Lf)</p>
+
+<!-- ══════════════════════════════════════════
+     1. TABLA DE HOLGURAS (editable, al tope)
+══════════════════════════════════════════ -->
+<p class="sec">Tabla de holguras — Método francés</p>
+<p style="font-size:12px;color:var(--text2);margin-bottom:.5rem">Edita cualquier celda — el diagrama de nodos y el Gantt se actualizan automáticamente.</p>
+<div class="card" style="padding:.75rem">
+<table class="hol" id="hol-table">
+  <thead><tr>
+    <th>ACT.</th>
+    <th>Duración (t)</th>
+    <th>Act. Put. (Precedente)</th>
+    <th>E0</th>
+    <th>Ef = E0+t</th>
+    <th>L0 = Lf−t</th>
+    <th>Lf</th>
+    <th>HT = Lf−E0−t</th>
+    <th>HL = Ef−E0−t</th>
+    <th>HNL = HT−HL</th>
+    <th>Ruta crítica</th>
+    <th></th>
+  </tr></thead>
+  <tbody id="hol-body"></tbody>
+</table>
+<button class="add-btn" onclick="addRow()">+ Agregar actividad</button>
+</div>
+
+<p class="sec">Fórmulas (Método francés)</p>
+<div class="fmls">
+  <div class="fml"><strong>Ef = E0 + t</strong>Fin temprano</div>
+  <div class="fml"><strong>L0 = Lf − t</strong>Inicio tardío</div>
+  <div class="fml"><strong>HT = Lf − E0 − t</strong>Holgura total</div>
+  <div class="fml"><strong>HL = Ef − E0 − t</strong>Holgura libre</div>
+  <div class="fml"><strong>HNL = HT − HL</strong>Holgura no libre</div>
+  <div class="fml"><strong>Ruta crítica</strong>Actividades con HT = 0</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     2. DIAGRAMA DE NODOS
+══════════════════════════════════════════ -->
+<p class="sec">Diagrama de red — Nodos conectados</p>
+<div class="legend">
+  <span>
+    <svg width="20" height="20" style="vertical-align:middle;margin-right:4px">
+      <circle cx="10" cy="10" r="9" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+    </svg>Nodo normal
+  </span>
+  <span>
+    <svg width="20" height="20" style="vertical-align:middle;margin-right:4px">
+      <circle cx="10" cy="10" r="9" fill="#fcebeb" stroke="#a32d2d" stroke-width="1.5"/>
+    </svg>Ruta crítica (HT=0)
+  </span>
+  <span style="font-size:11px;color:var(--text3)">Clic en un nodo para ver detalles</span>
+</div>
+<div id="info-box" style="display:none;background:var(--card2);border:.5px solid var(--border2);border-radius:8px;padding:9px 13px;font-size:13px;color:var(--text2);margin-bottom:.75rem"></div>
+<div class="card card-p">
+  <svg id="net-svg" role="img"><title>Diagrama de red método francés</title></svg>
+</div>
+
+<!-- ══════════════════════════════════════════
+     3. DIAGRAMA DE GANTT
+══════════════════════════════════════════ -->
+<p class="sec">Diagrama de Gantt</p>
+<div class="metrics" id="metrics-box"></div>
+<div class="legend">
+  <span><span class="ld" style="background:#b5d4f4;border:.5px solid #85b7eb"></span>Actividad normal</span>
+  <span><span class="ld" style="background:#f7c1c1;border:.5px solid #f09595"></span>Ruta crítica</span>
+  <span><span class="ld" style="background:#d3d1c7;border:.5px solid #b4b2a9;height:7px;margin-top:3px"></span>Holgura</span>
+</div>
+<div class="card" style="position:relative;padding:.75rem">
+  <div class="gantt-wrap" id="gantt"></div>
+  <div class="tip" id="tip"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     4. TABLA DE PRECEDENCIA
+══════════════════════════════════════════ -->
+<p class="sec">Tabla de precedencia</p>
+<div class="card" style="padding:0;overflow-x:auto">
+  <table class="prec"><thead><tr>
+    <th>ACT.</th><th>Duración (t)</th><th>Precedente</th>
+    <th>E0</th><th>Ef</th><th>L0</th><th>Lf</th>
+    <th>HT</th><th>Ruta crítica</th>
+  </tr></thead>
+  <tbody id="prec-body"></tbody></table>
+</div>
+
+</div><!-- /container -->
+
+<!-- ════════════════════════════ JAVASCRIPT ════════════════════════════ -->
+<script>
+/* ══ DATOS INICIALES (leídos del diagrama de la imagen) ══
+   Nodos del diagrama (método americano, nodo dividido en 4 cuadrantes):
+   Arriba-izq=E0 | Arriba-der=Ef | Abajo-izq=L0 | Abajo-der=Lf
+   Actividades visibles: A(4), B(2), C(2), D(3), E(2), F(1), G(2), H(2)
+   Ruta crítica identificada: A→C→E→G→H (HT=0 en esas actividades)
+*/
+let rows = [
+  {act:'A', t:4,  prec:'-',   e0:0,  ef:4,  lo:0,  lf:4,  ht:0, hl:0, hnl:0, rc:'*'},
+  {act:'B', t:2,  prec:'-',   e0:0,  ef:2,  lo:1,  lf:3,  ht:1, hl:0, hnl:1, rc:''},
+  {act:'C', t:2,  prec:'A',   e0:4,  ef:6,  lo:4,  lf:6,  ht:0, hl:0, hnl:0, rc:'*'},  /* ← ajusta si tus datos difieren */
+  {act:'D', t:3,  prec:'B',   e0:2,  ef:5,  lo:3,  lf:6,  ht:1, hl:0, hnl:1, rc:''},
+  {act:'E', t:2,  prec:'C,D', e0:6,  ef:8,  lo:6,  lf:8,  ht:0, hl:0, hnl:0, rc:'*'},
+  {act:'F', t:1,  prec:'C',   e0:6,  ef:7,  lo:7,  lf:8,  ht:1, hl:0, hnl:1, rc:''},
+  {act:'G', t:2,  prec:'E,F', e0:8,  ef:10, lo:8,  lf:10, ht:0, hl:0, hnl:0, rc:'*'},
+  {act:'H', t:2,  prec:'G',   e0:10, ef:12, lo:10, lf:12, ht:0, hl:0, hnl:0, rc:'*'},  /* ajusta duración/valores si la imagen difiere */
+];
+
+/* ══ RENDER TABLA DE HOLGURAS ══ */
+function renderHol(){
+  const body=document.getElementById('hol-body');
+  body.innerHTML='';
+  rows.forEach((r,i)=>{
+    const crit=r.rc==='*';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input value="${r.act}" style="width:38px" oninput="rows[${i}].act=this.value;refreshAll()"/></td>
+      <td><input value="${r.t}" type="number" min="0" oninput="rows[${i}].t=+this.value;autoCalc(${i})"/></td>
+      <td><input value="${r.prec}" class="wide" oninput="rows[${i}].prec=this.value;refreshAll()"/></td>
+      <td><input value="${r.e0}" type="number" min="0" oninput="rows[${i}].e0=+this.value;autoCalc(${i})"/></td>
+      <td class="${crit?'crit':''}">${r.ef}</td>
+      <td class="${crit?'crit':''}">${r.lo}</td>
+      <td><input value="${r.lf}" type="number" min="0" oninput="rows[${i}].lf=+this.value;autoCalc(${i})"/></td>
+      <td class="${crit?'crit':''}">${r.ht}</td>
+      <td class="${crit?'crit':''}">${r.hl}</td>
+      <td class="${crit?'crit':''}">${r.hnl}</td>
+      <td class="${crit?'star':''}">${crit?'★':''}</td>
+      <td><button class="del-btn" onclick="delRow(${i})" title="Eliminar">×</button></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function autoCalc(i){
+  const r=rows[i];
+  r.ef  = r.e0 + r.t;
+  r.lo  = r.lf - r.t;
+  r.ht  = r.lf - r.e0 - r.t;
+  r.hl  = r.ef - r.e0 - r.t;
+  r.hnl = r.ht - r.hl;
+  r.rc  = r.ht===0 ? '*' : '';
+  refreshAll();
+}
+
+function addRow(){
+  const last=rows[rows.length-1];
+  const newAct=String.fromCharCode(65+rows.length);
+  rows.push({act:newAct,t:1,prec:last?last.act:'-',e0:0,ef:1,lo:0,lf:1,ht:0,hl:0,hnl:0,rc:'*'});
+  refreshAll();
+}
+
+function delRow(i){
+  if(rows.length===1)return;
+  rows.splice(i,1);
+  refreshAll();
+}
+
+/* ══ DIAGRAMA DE NODOS — MÉTODO FRANCÉS (círculo 3 secciones) ══
+   Estructura del nodo:
+   ┌─────────────┐
+   │   ACT (t)   │  ← mitad superior: nombre actividad + duración
+   ├──────┬──────┤
+   │  E0  │  Lf  │  ← mitad inferior izq=E0(TE), der=Lf(TL)
+   └──────┴──────┘
+   Círculo dividido por línea horizontal (mitad) y vertical (mitad inferior)
+*/
+function buildNet(){
+  const n=rows.length;
+  const R=34; // radio del círculo nodo
+  const GAPX=130, GAPY=90;
+
+  /* ── Layout por niveles de precedencia ── */
+  const levels={};
+  rows.forEach(r=>{ levels[r.act]=0; });
+  for(let pass=0;pass<n;pass++){
+    rows.forEach(r=>{
+      if(!r.prec||r.prec==='-'||r.prec===''||r.prec==='—')return;
+      r.prec.split(',').forEach(p=>{
+        const pt=p.trim();
+        if(levels[pt]!==undefined && levels[r.act]!==undefined)
+          levels[r.act]=Math.max(levels[r.act],(levels[pt]||0)+1);
+      });
+    });
+  }
+  const maxLvl=Math.max(...Object.values(levels),0);
+  const cols={};
+  for(let l=0;l<=maxLvl;l++) cols[l]=[];
+  rows.forEach(r=>{ cols[levels[r.act]||0].push(r.act); });
+
+  const svgW=Math.max(600,(maxLvl+1)*GAPX+R*2+80);
+  const maxInCol=Math.max(...Object.values(cols).map(c=>c.length),1);
+  const svgH=Math.max(200,maxInCol*GAPY+R*2+60);
+
+  /* posición central de cada nodo */
+  const pos={};
+  for(let l=0;l<=maxLvl;l++){
+    const items=cols[l];
+    items.forEach((act,idx)=>{
+      const cx=R+40+l*GAPX;
+      const total=items.length;
+      const cy=svgH/2-((total-1)*GAPY/2)+idx*GAPY;
+      pos[act]={cx,cy};
+    });
+  }
+
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.getElementById('net-svg');
+  svg.setAttribute('viewBox',`0 0 ${svgW} ${svgH}`);
+  svg.innerHTML='';
+
+  /* ── Marcadores de flecha ── */
+  const defs=document.createElementNS(ns,'defs');
+  defs.innerHTML=`
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#5f5e5a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#a32d2d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>`;
+  svg.appendChild(defs);
+
+  /* ── FLECHAS ── salen/llegan al borde del círculo ── */
+  rows.forEach(r=>{
+    if(!r.prec||r.prec==='-'||r.prec===''||r.prec==='—')return;
+    r.prec.split(',').forEach(p=>{
+      const pt=p.trim();
+      if(!pos[pt]||!pos[r.act])return;
+      const from=pos[pt], to=pos[r.act];
+      const crit=r.rc==='*';
+
+      /* vector dirección */
+      const dx=to.cx-from.cx, dy=to.cy-from.cy;
+      const dist=Math.sqrt(dx*dx+dy*dy)||1;
+      const ux=dx/dist, uy=dy/dist;
+
+      /* puntos en borde del círculo */
+      const x1=from.cx+ux*R, y1=from.cy+uy*R;
+      const x2=to.cx-ux*R,   y2=to.cy-uy*R;
+
+      const line=document.createElementNS(ns,'line');
+      line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+      line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+      line.setAttribute('class',crit?'arr-c':'arr-n');
+      svg.appendChild(line);
+
+      /* etiqueta sobre la flecha: nombre actividad + duración */
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      const ox=-uy*14, oy=ux*14; // perpendicular para no tapar la línea
+
+      const bg=document.createElementNS(ns,'rect');
+      bg.setAttribute('x',mx+ox-24); bg.setAttribute('y',my+oy-9);
+      bg.setAttribute('width',48);   bg.setAttribute('height',18);
+      bg.setAttribute('rx',4);
+      bg.setAttribute('fill',crit?'#fcebeb':'#f0efeb');
+      bg.setAttribute('stroke',crit?'#f09595':'#b4b2a9');
+      bg.setAttribute('stroke-width','0.5');
+      svg.appendChild(bg);
+
+      const lbl=document.createElementNS(ns,'text');
+      lbl.setAttribute('x',mx+ox); lbl.setAttribute('y',my+oy+1);
+      lbl.setAttribute('text-anchor','middle');
+      lbl.setAttribute('dominant-baseline','central');
+      lbl.setAttribute('font-size','9.5');
+      lbl.setAttribute('font-weight','500');
+      lbl.setAttribute('fill',crit?'#a32d2d':'#5f5e5a');
+      lbl.textContent=`${r.act}  (t=${r.t})`;
+      svg.appendChild(lbl);
+    });
+  });
+
+  /* ── NODOS CIRCULARES MÉTODO FRANCÉS ── */
+  rows.forEach(r=>{
+    if(!pos[r.act])return;
+    const {cx,cy}=pos[r.act];
+    const crit=r.rc==='*';
+    const pfx=crit?'nc':'nb'; // prefijo de clases
+
+    const g=document.createElementNS(ns,'g');
+    g.setAttribute('class','ng');
+    g.setAttribute('onclick',`showNodeInfo('${r.act}')`);
+
+    /* 1. Círculo base */
+    const circle=document.createElementNS(ns,'circle');
+    circle.setAttribute('cx',cx); circle.setAttribute('cy',cy); circle.setAttribute('r',R);
+    circle.setAttribute('class',`${pfx}-circ`);
+    g.appendChild(circle);
+
+    /* 2. Línea horizontal que divide en mitad superior / inferior */
+    const lh=document.createElementNS(ns,'line');
+    lh.setAttribute('x1',cx-R); lh.setAttribute('y1',cy);
+    lh.setAttribute('x2',cx+R); lh.setAttribute('y2',cy);
+    lh.setAttribute('class',`${pfx}-div`);
+    g.appendChild(lh);
+
+    /* 3. Línea vertical que divide la mitad inferior en izq/der */
+    const lv=document.createElementNS(ns,'line');
+    lv.setAttribute('x1',cx); lv.setAttribute('y1',cy);
+    lv.setAttribute('x2',cx); lv.setAttribute('y2',cy+R);
+    lv.setAttribute('class',`${pfx}-div`);
+    g.appendChild(lv);
+
+    /* 4. Texto superior: nombre de actividad */
+    const tAct=document.createElementNS(ns,'text');
+    tAct.setAttribute('x',cx); tAct.setAttribute('y',cy-R/4);
+    tAct.setAttribute('class',`${pfx}-num`);
+    tAct.textContent=r.act+(crit?'★':'');
+    g.appendChild(tAct);
+
+    /* 5. E0 (TE) — inferior izquierda */
+    const tE0=document.createElementNS(ns,'text');
+    tE0.setAttribute('x',cx-R/2); tE0.setAttribute('y',cy+R/2-4);
+    tE0.setAttribute('class',`${pfx}-val`);
+    tE0.textContent=r.e0;
+    g.appendChild(tE0);
+
+    const lE0=document.createElementNS(ns,'text');
+    lE0.setAttribute('x',cx-R/2); lE0.setAttribute('y',cy+R/2+8);
+    lE0.setAttribute('class',`${pfx}-lbl`);
+    lE0.textContent='E0(TE)';
+    g.appendChild(lE0);
+
+    /* 6. Lf (TL) — inferior derecha */
+    const tLf=document.createElementNS(ns,'text');
+    tLf.setAttribute('x',cx+R/2); tLf.setAttribute('y',cy+R/2-4);
+    tLf.setAttribute('class',`${pfx}-val`);
+    tLf.textContent=r.lf;
+    g.appendChild(tLf);
+
+    const lLf=document.createElementNS(ns,'text');
+    lLf.setAttribute('x',cx+R/2); lLf.setAttribute('y',cy+R/2+8);
+    lLf.setAttribute('class',`${pfx}-lbl`);
+    lLf.textContent='Lf(TL)';
+    g.appendChild(lLf);
+
+    svg.appendChild(g);
+  });
+}
+
+function showNodeInfo(act){
+  const r=rows.find(x=>x.act===act);
+  if(!r)return;
+  const box=document.getElementById('info-box');
+  box.style.display='block';
+  const crit=r.rc==='*';
+  box.innerHTML=`<span class="${crit?'bc':'bn'}">${r.act}${crit?' ★':''}</span> &nbsp; t=${r.t} · E0=${r.e0} · Ef=${r.ef} · L0=${r.lo} · Lf=${r.lf} · HT=${r.ht} · HL=${r.hl} · HNL=${r.hnl}${crit?' &nbsp;— <strong>Ruta crítica</strong>':''}`;
+  clearTimeout(box._t);
+  box._t=setTimeout(()=>box.style.display='none', 4500);
+}
+
+/* ══ MÉTRICAS ══ */
+function buildMetrics(){
+  const total=Math.max(...rows.map(r=>r.ef));
+  const crits=rows.filter(r=>r.rc==='*').map(r=>r.act).join(' → ');
+  const conH=rows.filter(r=>r.ht>0).length;
+  document.getElementById('metrics-box').innerHTML=`
+    <div class="metric"><div class="metric-lbl">Duración total</div><div class="metric-val">${total}</div><div class="metric-sub">unidades de tiempo</div></div>
+    <div class="metric"><div class="metric-lbl">Actividades</div><div class="metric-val">${rows.length}</div><div class="metric-sub">${rows.map(r=>r.act).join(' · ')}</div></div>
+    <div class="metric"><div class="metric-lbl">Ruta crítica</div><div class="metric-val" style="font-size:13px;padding-top:5px"><span class="bc">${crits||'—'}</span></div></div>
+    <div class="metric"><div class="metric-lbl">Con holgura</div><div class="metric-val">${conH}</div><div class="metric-sub">${rows.filter(r=>r.ht>0).map(r=>r.act).join(' · ')||'—'}</div></div>
+  `;
+}
+
+/* ══ GANTT ══ */
+function buildGantt(){
+  const TOTAL=Math.max(...rows.map(r=>r.ef),1);
+  const pct=v=>((v/TOTAL)*100).toFixed(3)+'%';
+  const g=document.getElementById('gantt');
+
+  let lH='<div class="act-col"><div class="act-lbl" style="height:26px;font-size:11px;color:var(--text3)">ACT</div>';
+  rows.forEach(r=>{ lH+=`<div class="act-lbl">${r.act}${r.rc==='*'?' ★':''}</div>`; });
+  lH+='</div>';
+
+  let rH='<div class="chart-a"><div class="axis-row">';
+  for(let i=1;i<=TOTAL;i++) rH+=`<div class="tick">${i}</div>`;
+  rH+='</div>';
+
+  rows.forEach(r=>{
+    rH+='<div class="bar-row">';
+    for(let i=1;i<TOTAL;i++) rH+=`<div class="gl" style="left:${pct(i)}"></div>`;
+    const cls=r.rc==='*'?'bar bbc':'bar bbn';
+    rH+=`<div class="${cls}" style="left:${pct(r.e0)};width:${pct(r.t)}"
+      onmouseenter="showTip(event,'${r.act}')" onmouseleave="hideTip()">${r.act}</div>`;
+    if(r.ht>0) rH+=`<div class="bh" style="left:${pct(r.ef)};width:${pct(r.ht)}"></div>`;
+    rH+='</div>';
+  });
+  rH+='</div>';
+  g.innerHTML=lH+rH;
+}
+
+function showTip(e,act){
+  const r=rows.find(x=>x.act===act);
+  const tip=document.getElementById('tip');
+  tip.style.display='block';
+  tip.innerHTML=`<strong>${r.act}</strong> &nbsp; t=${r.t} · E0=${r.e0} · Ef=${r.ef} · HT=${r.ht}${r.rc==='*'?' &nbsp;<span style="color:#a32d2d;font-weight:500">★ Ruta crítica</span>':''}`;
+  const rect=tip.parentElement.getBoundingClientRect();
+  tip.style.top=(e.clientY-rect.top+10)+'px';
+  tip.style.left=(e.clientX-rect.left+10)+'px';
+}
+function hideTip(){ document.getElementById('tip').style.display='none'; }
+
+/* ══ TABLA DE PRECEDENCIA ══ */
+function buildPrec(){
+  const body=document.getElementById('prec-body');
+  body.innerHTML='';
+  rows.forEach(r=>{
+    const crit=r.rc==='*';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-weight:500;color:${crit?'#a32d2d':'var(--text)'}">${r.act}${crit?' ★':''}</td>
+      <td>${r.t}</td>
+      <td style="color:var(--text2)">${r.prec||'—'}</td>
+      <td>${r.e0}</td><td>${r.ef}</td><td>${r.lo}</td><td>${r.lf}</td>
+      <td style="color:${crit?'#a32d2d':'var(--text)'};font-weight:${crit?'500':'400'}">${r.ht}</td>
+      <td>${crit?'<span class="bc">★ Sí</span>':'—'}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+/* ══ REFRESH TOTAL ══ */
+function refreshAll(){
+  renderHol();
+  buildNet();
+  buildMetrics();
+  buildGantt();
+  buildPrec();
+}
+
+refreshAll();
+</script>
+</body>
+</html>
